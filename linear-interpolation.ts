@@ -1,49 +1,30 @@
-import { Interpolation } from "./interpolation.interface";
+import { sortedPoints, type Interpolation, type Points } from "./interpolation.interface.ts";
 
 export class LinearInterpolation implements Interpolation {
-  getPoint(x: number, points: number[][]) {
+  getPoint(x: number, points: Points) {
     return this.getFunction(points)(x);
   }
 
-  getFunction(points: number[][]) {
-    const first = points[0];
-    const n = points.length - 1;
-    if (points.length === 0) {
-      return () => {
-        return 0;
-      };
-    }
-    if (points.length === 1) {
-      return () => {
-        return points[0][1];
-      };
-    }
-    points = points.sort((a: number[], b: number[]) => {
-      return a[0] - b[0];
-    });
-    const leftExtrapolated = (x: number) => {
-      const a = points[0];
-      const b = points[1];
-      return a[1] + ((x - a[0]) * (b[1] - a[1])) / (b[0] - a[0]);
-    };
-    const interpolated = (x: number, a: number[], b: number[]) => {
-      return a[1] + ((x - a[0]) * (b[1] - a[1])) / (b[0] - a[0]);
-    };
-    const rightExtrapolated = (x: number) => {
-      const a = points[n - 1];
-      const b = points[n];
-      return b[1] + ((x - b[0]) * (b[1] - a[1])) / (b[0] - a[0]);
-    };
+  getFunction(points: Points) {
+    const nodes = sortedPoints(points);
+    if (nodes.length < 2) return () => nodes[0]?.y ?? 0;
+
     return (x: number) => {
-      if (x <= first[0]) {
-        return leftExtrapolated(x);
+      // Use the first or last segment outside the sampled range.
+      let lo = 0;
+      let hi = nodes.length - 1;
+      while (hi - lo > 1) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (x < nodes[mid].x) hi = mid;
+        else lo = mid;
       }
-      for (let i = 0; i < n; i++) {
-        if (x > points[i][0] && x <= points[i + 1][0]) {
-          return interpolated(x, points[i], points[i + 1]);
-        }
-      }
-      return rightExtrapolated(x);
+      const a = nodes[lo];
+      const b = nodes[hi];
+      if (x === b.x) return b.y;
+      if (x === a.x) return a.y;
+      const scale = Number.isFinite(b.x - a.x) && Number.isFinite(x - a.x) ? 1 : 2;
+      const t = (x / scale - a.x / scale) / (b.x / scale - a.x / scale);
+      return Number.isFinite(b.y - a.y) ? a.y + t * (b.y - a.y) : (1 - t) * a.y + t * b.y;
     };
   }
 }

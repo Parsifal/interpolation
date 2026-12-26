@@ -1,19 +1,16 @@
 {
   "name": "interpolation",
   "version": "1.0.0",
-  "description": "In the mathematical field of numerical analysis, interpolation is a type of estimation, a method of constructing new data points within the range of a discrete set of known data points.",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Parsifal/interpolation.git"
-  },
-  "author": "Parsifal",
+  "private": true,
+  "description": "Piecewise linear and polynomial interpolation in TypeScript.",
+  "type": "module",
   "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/Parsifal/interpolation/issues"
+  "author": "Parsifal",
+  "repository": "github:Parsifal/interpolation",
+  "engines": {
+    "node": ">=24.2"
   },
-  "homepage": "https://github.com/Parsifal/interpolation#readme"
+  "scripts": {
+    "test": "node --test"
+  }
 }
