@@ -42,3 +42,15 @@ test("a segment can span more than Number.MAX_VALUE", () => {
     assert.equal(method.getPoint(0, [[-1e308, -1], [1e308, 1]]), 0);
   }
 });
+
+test("large ordinates do not overflow intermediate differences", () => {
+  const f = polynomial.getFunction([[0, 1e308], [1, -1e308], [2, 1e308]]);
+  assert.ok(Math.abs(f(1.5) / 1e308 + 0.5) < 1e-14);
+  assert.equal(polynomial.getPoint(0, [[-1, -1e308], [1, 1e308]]), 0);
+});
+
+test("flat samples stay constant even far beyond a tiny segment", () => {
+  for (const method of [linear, polynomial]) {
+    assert.equal(method.getPoint(100, [[0, 42], [1e-320, 42]]), 42);
+  }
+});

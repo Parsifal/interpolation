@@ -21,7 +21,7 @@ export class LinearInterpolation implements Interpolation {
       const a = nodes[lo];
       const b = nodes[hi];
       if (x === b.x) return b.y;
-      if (x === a.x) return a.y;
+      if (x === a.x || a.y === b.y) return a.y;
       const scale = Number.isFinite(b.x - a.x) && Number.isFinite(x - a.x) ? 1 : 2;
       const t = (x / scale - a.x / scale) / (b.x / scale - a.x / scale);
       return Number.isFinite(b.y - a.y) ? a.y + t * (b.y - a.y) : (1 - t) * a.y + t * b.y;
