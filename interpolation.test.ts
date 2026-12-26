@@ -29,3 +29,16 @@ test("polynomial evaluation scales beyond small recursive examples", () => {
   const f = polynomial.getFunction(Array.from({ length: 64 }, (_, x) => [x, x * x]));
   for (const x of [-2, 1.5, 50.5, 70]) assert.equal(f(x), x * x);
 });
+
+test("changing the coordinate scale preserves the cubic", () => {
+  for (const step of [1e-110, 1, 1e110]) {
+    const points = [1, 2, 4, 8].map((y, i) => [i * step, y]);
+    assert.ok(Math.abs(polynomial.getPoint(1.5 * step, points) - 2.8125) < 1e-12);
+  }
+});
+
+test("a segment can span more than Number.MAX_VALUE", () => {
+  for (const method of [linear, polynomial]) {
+    assert.equal(method.getPoint(0, [[-1e308, -1], [1e308, 1]]), 0);
+  }
+});
