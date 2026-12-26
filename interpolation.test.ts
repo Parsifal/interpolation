@@ -54,3 +54,15 @@ test("flat samples stay constant even far beyond a tiny segment", () => {
     assert.equal(method.getPoint(100, [[0, 42], [1e-320, 42]]), 42);
   }
 });
+
+test("ordinary differences preserve tiny samples and distant finite results", () => {
+  const distant = polynomial.getPoint(1e308, [[0, 0], [1, 1.1e-308]]);
+  assert.ok(Math.abs(distant - 1.1) < 1e-14);
+  assert.equal(polynomial.getPoint(1e-200, [[0, 1e-100], [1e200, 1e300]]), 1e-100);
+});
+
+test("an overflowing product can still give a finite extrapolation", () => {
+  for (const method of [linear, polynomial]) {
+    assert.equal(method.getPoint(2, [[0, 1e308], [1, 0]]), -1e308);
+  }
+});
