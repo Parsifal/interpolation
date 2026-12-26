@@ -1,5 +1,5 @@
 import { sortedPoints, type Interpolation, type Points } from "./interpolation.interface.ts";
-import { Scaled } from "./scaled.ts";
+import { needsScaling, Scaled } from "./scaled.ts";
 
 export class LagrangePolynomial implements Interpolation {
   getPoint(x: number, points: Points) {
@@ -21,11 +21,28 @@ export class LagrangePolynomial implements Interpolation {
       }
     }
 
+    const ordinary = coefficients.every(c => c.exponent === 0);
     return (x: number) => {
-      const query = new Scaled(x);
       if (x === nodes[last].x) return nodes[last].y;
-      let value = coefficients[last];
-      for (let i = last - 1; i >= 0; i--) {
+      // Stay in native arithmetic until a step needs the extended range.
+      let i = last;
+      let y = coefficients[last].fraction;
+      if (ordinary) {
+        while (i > 0) {
+          const dx = x - nodes[i - 1].x;
+          if (dx === 0) return nodes[i - 1].y;
+          if (needsScaling(dx)) break;
+          i--;
+          y = coefficients[i].fraction + dx * y;
+          if (needsScaling(y)) break;
+        }
+        if (i === 0) return y;
+      }
+
+      const query = new Scaled(x);
+      let value = ordinary ? new Scaled(y) : coefficients[last];
+      while (i > 0) {
+        i--;
         if (x === nodes[i].x) return nodes[i].y;
         value = coefficients[i].plus(query.minus(xs[i]).times(value));
       }

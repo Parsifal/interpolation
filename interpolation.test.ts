@@ -81,3 +81,8 @@ test("a subnormal divided difference keeps its precision during extrapolation", 
   const expected = (Number.MIN_VALUE * 1e308) / 3;
   assert.ok(Math.abs(value / expected - 1) < 1e-14);
 });
+
+test("switching range mid-evaluation keeps the accumulated terms", () => {
+  const cube = polynomial.getFunction([[0, 0], [1, 1], [2, 8], [3, 27]]);
+  assert.ok(Math.abs(cube(1e100) / 1e300 - 1) < 1e-14);
+});
