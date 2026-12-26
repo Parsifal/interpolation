@@ -23,6 +23,10 @@ export class LinearInterpolation implements Interpolation {
       const b = nodes[hi];
       if (x === b.x) return b.y;
       if (x === a.x || a.y === b.y) return a.y;
+      const t = (x - a.x) / (b.x - a.x);
+      const y = a.y + t * (b.y - a.y);
+      if (Number.isFinite(y) && Math.abs(t) >= 2 ** -1022) return y;
+
       const left = new Scaled(a.x);
       const start = new Scaled(a.y);
       const position = new Scaled(x).minus(left).dividedBy(new Scaled(b.x).minus(left));

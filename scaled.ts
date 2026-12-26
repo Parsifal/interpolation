@@ -1,3 +1,9 @@
+// Leave enough headroom for one product or division in native arithmetic.
+export function needsScaling(value: number) {
+  const size = Math.abs(value);
+  return size > 2 ** 500 || (size > 0 && size < 2 ** -500);
+}
+
 // Keep the binary exponent separate until the final result. An intermediate
 // difference, product or quotient can lie outside the range of a Number.
 export class Scaled {
@@ -5,11 +11,7 @@ export class Scaled {
   readonly exponent: number;
 
   constructor(value: number, exponent = 0) {
-    // Ordinary inputs leave enough headroom for one product or division.
-    const size = Math.abs(value);
-    const shift = size > 2 ** 500 || (size > 0 && size < 2 ** -500)
-      ? Math.min(1023, Math.floor(Math.log2(size)))
-      : 0;
+    const shift = needsScaling(value) ? Math.min(1023, Math.floor(Math.log2(Math.abs(value)))) : 0;
     this.fraction = value / 2 ** shift;
     this.exponent = exponent + shift;
   }
