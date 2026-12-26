@@ -17,16 +17,25 @@ export class LagrangePolynomial implements Interpolation {
 
     const last = nodes.length - 1;
     const scale = scaleFor(nodes[last].x - nodes[0].x);
-    const yScale = scaleFor(nodes.reduce((max, point) => Math.max(max, Math.abs(point.y)), 0));
     const distance = (a: number, b: number) =>
       Number.isFinite(a - b) ? (a - b) / scale : a / scale - b / scale;
-    const coefficients = nodes.map(point => point.y / yScale);
-
-    // Compute the same interpolating polynomial in Newton form once.
-    for (let order = 1; order < nodes.length; order++) {
-      for (let i = last; i >= order; i--) {
-        coefficients[i] = (coefficients[i] - coefficients[i - 1]) / distance(nodes[i].x, nodes[i - order].x);
+    function differences(divisor: number) {
+      const values = nodes.map(point => point.y / divisor);
+      for (let order = 1; order <= last; order++) {
+        for (let i = last; i >= order; i--) {
+          values[i] = (values[i] - values[i - 1]) / distance(nodes[i].x, nodes[i - order].x);
+        }
       }
+      return values;
+    }
+
+    // Scaling every sample up front can erase small values. Retry only on overflow.
+    let yScale = 1;
+    let coefficients = differences(yScale);
+    if (!coefficients.every(Number.isFinite)) {
+      const largest = nodes.reduce((max, point) => Math.max(max, Math.abs(point.y)), 0);
+      yScale = Math.max(1, scaleFor(largest));
+      coefficients = differences(yScale);
     }
 
     return (x: number) => {
