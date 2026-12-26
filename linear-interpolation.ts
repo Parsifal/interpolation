@@ -1,4 +1,4 @@
-import { sortedPoints, type Interpolation, type Points } from "./interpolation.interface.ts";
+import { addProduct, sortedPoints, type Interpolation, type Points } from "./interpolation.interface.ts";
 
 export class LinearInterpolation implements Interpolation {
   getPoint(x: number, points: Points) {
@@ -24,7 +24,7 @@ export class LinearInterpolation implements Interpolation {
       if (x === a.x || a.y === b.y) return a.y;
       const scale = Number.isFinite(b.x - a.x) && Number.isFinite(x - a.x) ? 1 : 2;
       const t = (x / scale - a.x / scale) / (b.x / scale - a.x / scale);
-      return Number.isFinite(b.y - a.y) ? a.y + t * (b.y - a.y) : (1 - t) * a.y + t * b.y;
+      return Number.isFinite(b.y - a.y) ? addProduct(a.y, t, b.y - a.y) : (1 - t) * a.y + t * b.y;
     };
   }
 }
