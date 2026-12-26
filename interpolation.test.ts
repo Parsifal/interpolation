@@ -40,6 +40,7 @@ test("changing the coordinate scale preserves the cubic", () => {
 test("a segment can span more than Number.MAX_VALUE", () => {
   for (const method of [linear, polynomial]) {
     assert.equal(method.getPoint(0, [[-1e308, -1], [1e308, 1]]), 0);
+    assert.ok(Math.abs(method.getPoint(9e307, [[-1e308, -1], [1e308, 1]]) - 0.9) < 1e-14);
   }
 });
 
@@ -85,4 +86,12 @@ test("a subnormal divided difference keeps its precision during extrapolation", 
 test("switching range mid-evaluation keeps the accumulated terms", () => {
   const cube = polynomial.getFunction([[0, 0], [1, 1], [2, 8], [3, 27]]);
   assert.ok(Math.abs(cube(1e100) / 1e300 - 1) < 1e-14);
+});
+
+test("a subnormal midpoint rounds once to the even neighbor", () => {
+  const m = Number.MIN_VALUE;
+  for (const method of [linear, polynomial]) {
+    assert.equal(method.getPoint(0.5, [[0, m], [1, 4 * m]]), 2 * m);
+    assert.equal(method.getPoint(0.5, [[0, -m], [1, -4 * m]]), -2 * m);
+  }
 });
