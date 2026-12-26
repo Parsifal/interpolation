@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { LagrangePolynomial } from "./lagrange-polynomial.ts";
+import { LinearInterpolation } from "./linear-interpolation.ts";
+
+const linear = new LinearInterpolation();
+const polynomial = new LagrangePolynomial();
+
+for (const method of [linear, polynomial]) {
+  test(method.constructor.name + " snapshots, boundaries and invalid points", () => {
+    assert.equal(method.getPoint(1, []), 0);
+    assert.equal(method.getPoint(-3, [[2, 7]]), 7);
+    const points = [[2, 4], [0, 0], [1, 1]];
+    const f = method.getFunction(points);
+    assert.deepEqual(points, [[2, 4], [0, 0], [1, 1]]);
+    points[0][1] = 42;
+    assert.deepEqual([0, 1, 2].map(f), [0, 1, 4]);
+    assert.throws(() => method.getFunction([[1, 0], [1, 2]]), RangeError);
+    assert.throws(() => method.getFunction([[0, NaN]]), TypeError);
+  });
+}
+
+test("linear interpolation finds the right segment for unsorted input and extrapolates", () => {
+  const f = linear.getFunction([[2, 4], [0, 0], [1, 1]]);
+  assert.deepEqual([-1, 0.5, 1.5, 3].map(f), [-1, 0.5, 2.5, 7]);
+});
+
+test("polynomial evaluation scales beyond small recursive examples", () => {
+  const f = polynomial.getFunction(Array.from({ length: 64 }, (_, x) => [x, x * x]));
+  for (const x of [-2, 1.5, 50.5, 70]) assert.equal(f(x), x * x);
+});

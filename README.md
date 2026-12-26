@@ -1,21 +1,22 @@
 # Interpolation
 
-In the mathematical field of numerical analysis, interpolation is a type of estimation, a method of constructing new data points within the range of a discrete set of known data points.
+```ts
+import { LinearInterpolation } from "./linear-interpolation.ts";
+import { LagrangePolynomial } from "./lagrange-polynomial.ts";
 
-In engineering and science, one often has a number of data points, obtained by sampling or experimentation, which represent the values of a function for a limited number of values of the independent variable. It is often required to interpolate, i.e., estimate the value of that function for an intermediate value of the independent variable.
+const points = [[2, 4], [0, 0], [1, 1]];
+new LinearInterpolation().getPoint(1.5, points); // 2.5
+const square = new LagrangePolynomial().getFunction(points);
+square(1.5); // 2.25
+```
 
-A closely related problem is the approximation of a complicated function by a simple function. Suppose the formula for some given function is known, but too complicated to evaluate efficiently. A few data points from the original function can be interpolated to produce a simpler function which is still fairly close to the original. The resulting gain in simplicity may outweigh the loss from interpolation error.
+Use `getFunction` for repeated queries. It snapshots the data and accepts
+finite coordinates in any order. Repeated x values throw a RangeError.
+An empty sample returns zero and a single point gives a constant.
 
-<div align="center">
-  <br /><br /><img
-    src="https://upload.wikimedia.org/wikipedia/commons/5/59/Splined_epitrochoid.svg"
-    alt="splined_epitrochoid"
-  />
-  <br /><br />
-  <p>
-    An interpolation of a finite set of points on an epitrochoid. The points in
-    red are connected by blue interpolated spline curves deduced only from the
-    red points. The interpolated curves have polynomial formulas much simpler
-    than that of the original epitrochoid curve.
-  </p>
-</div>
+- Linear interpolation uses binary search and extends the end segments
+  beyond the sample range. Queries cost O(log n).
+- Polynomial interpolation computes divided differences once in O(n²)
+  and evaluates the Newton form in O(n). High degrees can amplify rounding errors.
+
+Run `node --test` on Node.js 24.2+ without installing dependencies.

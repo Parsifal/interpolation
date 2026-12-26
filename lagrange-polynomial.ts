@@ -1,23 +1,28 @@
-import { Interpolation } from "./interpolation.interface";
+import { sortedPoints, type Interpolation, type Points } from "./interpolation.interface.ts";
 
 export class LagrangePolynomial implements Interpolation {
-  getPoint(x: number, points: number[][]) {
+  getPoint(x: number, points: Points) {
     return this.getFunction(points)(x);
   }
 
-  getFunction(points: number[][]) {
-    const n = points.length - 1;
-    const f = (i: number, j: number, x: number): number => {
-      if (i === j) return points[i][1];
-      return (
-        ((points[j][0] - x) * f(i, j - 1, x) +
-          (x - points[i][0]) * f(i + 1, j, x)) /
-        (points[j][0] - points[i][0])
-      );
-    };
+  getFunction(points: Points) {
+    const nodes = sortedPoints(points);
+    const coefficients = nodes.map(point => point.y);
+
+    // Compute the same interpolating polynomial in Newton form once.
+    for (let order = 1; order < nodes.length; order++) {
+      for (let i = nodes.length - 1; i >= order; i--) {
+        coefficients[i] = (coefficients[i] - coefficients[i - 1]) / (nodes[i].x - nodes[i - order].x);
+      }
+    }
+
     return (x: number) => {
-      if (points.length === 0) return 0;
-      return f(0, n, x);
+      let value = 0;
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        if (x === nodes[i].x) return nodes[i].y;
+        value = coefficients[i] + (x - nodes[i].x) * value;
+      }
+      return value;
     };
   }
 }
