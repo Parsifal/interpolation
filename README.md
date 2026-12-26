@@ -19,4 +19,7 @@ An empty sample returns zero and a single point gives a constant.
 - Polynomial interpolation computes divided differences once in O(n²)
   and evaluates the Newton form in O(n). High degrees can amplify rounding errors.
 
+Both methods keep binary exponents separate during evaluation to limit overflow
+and underflow. The result still has JavaScript `number` precision.
+
 Run `node --test` on Node.js 24.2+ without installing dependencies.

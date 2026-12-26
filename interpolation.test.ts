@@ -58,11 +58,26 @@ test("flat samples stay constant even far beyond a tiny segment", () => {
 test("ordinary differences preserve tiny samples and distant finite results", () => {
   const distant = polynomial.getPoint(1e308, [[0, 0], [1, 1.1e-308]]);
   assert.ok(Math.abs(distant - 1.1) < 1e-14);
-  assert.equal(polynomial.getPoint(1e-200, [[0, 1e-100], [1e200, 1e300]]), 1e-100);
+  // The slope is approximately 1e100, so the increment equals the intercept.
+  for (const method of [linear, polynomial]) {
+    const tiny = method.getPoint(1e-200, [[0, 1e-100], [1e200, 1e300]]);
+    assert.ok(Math.abs(tiny / 1e-100 - 2) < 1e-14);
+  }
 });
 
 test("an overflowing product can still give a finite extrapolation", () => {
   for (const method of [linear, polynomial]) {
     assert.equal(method.getPoint(2, [[0, 1e308], [1, 0]]), -1e308);
   }
+});
+
+test("finite coefficients can overflow before the final cancellation", () => {
+  const value = polynomial.getPoint(-1, [[0, 8e307], [1, 1.2e308], [2, 8e307]]);
+  assert.ok(Math.abs(value / 1e307 + 4) < 1e-13);
+});
+
+test("a subnormal divided difference keeps its precision during extrapolation", () => {
+  const value = polynomial.getPoint(1e308, [[0, 0], [3, Number.MIN_VALUE]]);
+  const expected = (Number.MIN_VALUE * 1e308) / 3;
+  assert.ok(Math.abs(value / expected - 1) < 1e-14);
 });

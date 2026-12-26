@@ -18,9 +18,3 @@ export function sortedPoints(points: Points) {
   }
   return sorted;
 }
-
-// A product can overflow even if adding an opposite-signed offset brings it back in range.
-export function addProduct(offset: number, a: number, b: number) {
-  const product = a * b;
-  return Number.isFinite(product) ? offset + product : 2 * (offset / 2 + (a / 2) * b);
-}
