@@ -1,5 +1,8 @@
 # Interpolation
 
+Estimate a value from pairs of coordinates in TypeScript. Use linear segments
+for local changes or a single polynomial for a small, smooth sample.
+
 ```ts
 import { LinearInterpolation } from "./linear-interpolation.ts";
 import { LagrangePolynomial } from "./lagrange-polynomial.ts";
@@ -10,16 +13,13 @@ const square = new LagrangePolynomial().getFunction(points);
 square(1.5); // 2.25
 ```
 
-Use `getFunction` for repeated queries. It snapshots the data and accepts
-finite coordinates in any order. Repeated x values throw a RangeError.
+`getFunction` snapshots the sample for repeated queries. Supply finite
+coordinates in any order. Duplicate x values throw a `RangeError`.
 An empty sample returns zero and a single point gives a constant.
 
-- Linear interpolation uses binary search and extends the end segments
-  beyond the sample range. Queries cost O(log n).
-- Polynomial interpolation computes divided differences once in O(n²)
-  and evaluates the Newton form in O(n). High degrees can amplify rounding errors.
+- Linear queries take O(log n) and extend the outer segments beyond the sample.
+- Polynomial queries take O(n) after O(n²) preparation. High degrees can amplify rounding errors.
 
-Both methods keep binary exponents separate during evaluation to limit overflow
-and underflow. The result still has JavaScript `number` precision.
+Both methods use JavaScript numbers and scale extreme intermediate values.
 
-Run `node --test` on Node.js 24.2+ without installing dependencies.
+Run `node --test` on Node.js 26. No install step.
