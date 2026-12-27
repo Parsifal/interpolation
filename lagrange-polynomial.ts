@@ -1,4 +1,8 @@
-import { sortedPoints, type Interpolation, type Points } from "./interpolation.interface.ts";
+import {
+  type Interpolation,
+  type Points,
+  sortedPoints,
+} from "./interpolation.interface.ts";
 import { needsScaling, Scaled } from "./scaled.ts";
 
 export class LagrangePolynomial implements Interpolation {
@@ -12,8 +16,8 @@ export class LagrangePolynomial implements Interpolation {
     if (last < 1) return () => nodes[0]?.y ?? 0;
 
     // Newton divided differences. Each order reuses the preceding one.
-    const xs = nodes.map(point => new Scaled(point.x));
-    const coefficients = nodes.map(point => new Scaled(point.y));
+    const xs = nodes.map((point) => new Scaled(point.x));
+    const coefficients = nodes.map((point) => new Scaled(point.y));
     for (let order = 1; order <= last; order++) {
       for (let i = last; i >= order; i--) {
         const delta = coefficients[i].minus(coefficients[i - 1]);
@@ -21,7 +25,7 @@ export class LagrangePolynomial implements Interpolation {
       }
     }
 
-    const ordinary = coefficients.every(c => c.exponent === 0);
+    const ordinary = coefficients.every((c) => c.exponent === 0);
     return (x: number) => {
       if (x === nodes[last].x) return nodes[last].y;
       // Stay in native arithmetic until a step needs the extended range.

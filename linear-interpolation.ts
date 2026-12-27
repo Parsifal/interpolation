@@ -1,4 +1,8 @@
-import { sortedPoints, type Interpolation, type Points } from "./interpolation.interface.ts";
+import {
+  type Interpolation,
+  type Points,
+  sortedPoints,
+} from "./interpolation.interface.ts";
 import { needsScaling, Scaled } from "./scaled.ts";
 
 export class LinearInterpolation implements Interpolation {
@@ -33,8 +37,12 @@ export class LinearInterpolation implements Interpolation {
 
       const origin = new Scaled(a.x);
       const start = new Scaled(a.y);
-      const position = new Scaled(x).minus(origin).dividedBy(new Scaled(b.x).minus(origin));
-      return start.plus(position.times(new Scaled(b.y).minus(start))).toNumber();
+      const position = new Scaled(x)
+        .minus(origin)
+        .dividedBy(new Scaled(b.x).minus(origin));
+      return start
+        .plus(position.times(new Scaled(b.y).minus(start)))
+        .toNumber();
     };
   }
 }
