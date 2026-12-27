@@ -95,3 +95,10 @@ test("a subnormal midpoint rounds once to the even neighbor", () => {
     assert.equal(method.getPoint(0.5, [[0, -m], [1, -4 * m]]), -2 * m);
   }
 });
+
+test("linear interpolation preserves small changes near either endpoint", () => {
+  const far = 2 ** 60;
+  assert.equal(linear.getPoint(-1, [[-far, far], [0, 1]]), 2);
+  assert.equal(linear.getPoint(1, [[0, 1], [far, far]]), 2);
+  assert.equal(linear.getPoint(1 - 2 ** -53, [[0, far], [1, 1]]), 129);
+});

@@ -19,9 +19,10 @@ export class LinearInterpolation implements Interpolation {
         if (x < nodes[mid].x) hi = mid;
         else lo = mid;
       }
-      const a = nodes[lo];
-      const b = nodes[hi];
-      if (x === b.x) return b.y;
+      // Anchor at the nearer endpoint so a tiny offset survives rounding.
+      let a = nodes[lo];
+      let b = nodes[hi];
+      if (Math.abs(x - b.x) < Math.abs(x - a.x)) [a, b] = [b, a];
       if (x === a.x || a.y === b.y) return a.y;
       const t = (x - a.x) / (b.x - a.x);
       const dy = b.y - a.y;
@@ -30,9 +31,9 @@ export class LinearInterpolation implements Interpolation {
         return a.y + t * dy;
       }
 
-      const left = new Scaled(a.x);
+      const origin = new Scaled(a.x);
       const start = new Scaled(a.y);
-      const position = new Scaled(x).minus(left).dividedBy(new Scaled(b.x).minus(left));
+      const position = new Scaled(x).minus(origin).dividedBy(new Scaled(b.x).minus(origin));
       return start.plus(position.times(new Scaled(b.y).minus(start))).toNumber();
     };
   }
