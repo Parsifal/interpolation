@@ -27,6 +27,13 @@ for (const method of [linear, polynomial]) {
     assert.throws(() => method.getFunction([[0, NaN]]), TypeError);
   });
 
+  test(`${name} preserves small changes near both endpoints of a segment`, () => {
+    const far = 2 ** 60;
+    assert.equal(method.getPoint(-1, [[-far, far], [0, 1]]), 2);
+    assert.equal(method.getPoint(1, [[0, 1], [far, far]]), 2);
+    assert.equal(method.getPoint(1 - 2 ** -53, [[0, far], [1, 1]]), 129);
+  });
+
   test(`${name} handles a segment wider than Number.MAX_VALUE`, () => {
     const f = method.getFunction([[-1e308, -1], [1e308, 1]]);
     assert.equal(f(0), 0);
@@ -49,13 +56,6 @@ for (const method of [linear, polynomial]) {
 test("linear interpolation finds segments in unsorted input and extrapolates", () => {
   const f = linear.getFunction(sample());
   assert.deepEqual([-1, 0.5, 1.5, 3].map(f), [-1, 0.5, 2.5, 7]);
-});
-
-test("linear interpolation preserves small changes near either endpoint", () => {
-  const far = 2 ** 60;
-  assert.equal(linear.getPoint(-1, [[-far, far], [0, 1]]), 2);
-  assert.equal(linear.getPoint(1, [[0, 1], [far, far]]), 2);
-  assert.equal(linear.getPoint(1 - 2 ** -53, [[0, far], [1, 1]]), 129);
 });
 
 test("polynomial evaluation scales beyond small recursive examples", () => {

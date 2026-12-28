@@ -1,13 +1,15 @@
 import { type Interpolation, type Points, sortedPoints } from "./interpolation.interface.ts";
+import { LinearInterpolation } from "./linear-interpolation.ts";
 import { needsScaling, Scaled } from "./scaled.ts";
 
 export class LagrangePolynomial implements Interpolation {
   getPoint(x: number, points: Points) { return this.getFunction(points)(x); }
 
   getFunction(points: Points) {
+    // A two-point polynomial is a line. Evaluate from the nearer endpoint to avoid cancellation.
+    if (points.length <= 2) return new LinearInterpolation().getFunction(points);
     const nodes = sortedPoints(points);
     const last = nodes.length - 1;
-    if (last < 1) return () => nodes[0]?.y ?? 0;
 
     // Compute Newton divided differences in place, from right to left.
     const xs = nodes.map(({ x }) => new Scaled(x));
