@@ -6,48 +6,43 @@ export class LagrangePolynomial implements Interpolation {
   getPoint(x: number, points: Points) { return this.getFunction(points)(x); }
 
   getFunction(points: Points) {
-    // A two-point polynomial is a line. Evaluate from the nearer endpoint to avoid cancellation.
     if (points.length <= 2) return new LinearInterpolation().getFunction(points);
     const nodes = sortedPoints(points);
     const last = nodes.length - 1;
-
-    // Compute Newton divided differences in place, from right to left.
     const xs = nodes.map(({ x }) => new Scaled(x));
-    const coefficients = nodes.map(({ y }) => new Scaled(y));
+    const left = nodes.map(({ y }) => new Scaled(y));
+    const right = [left[last]];
+
+    // Keep both edges of the same Newton divided-difference table.
     for (let order = 1; order <= last; order++) {
       for (let i = last; i >= order; i--) {
-        const delta = coefficients[i].minus(coefficients[i - 1]);
-        coefficients[i] = delta.dividedBy(xs[i].minus(xs[i - order]));
+        left[i] = left[i].minus(left[i - 1]).dividedBy(xs[i].minus(xs[i - order]));
       }
+      right.push(left[last]);
     }
 
-    const ordinary = coefficients.every((c) => c.exponent === 0);
+    const ordinary = left.every((c, i) => c.exponent === 0 && right[i].exponent === 0);
     return (x: number) => {
-      if (x === nodes[last].x) return nodes[last].y;
-      let i = last;
-      let value = coefficients[last];
-      if (ordinary) {
-        let y = value.fraction;
-        while (i > 0) {
-          const dx = x - nodes[i - 1].x;
-          if (dx === 0) return nodes[i - 1].y;
-          if (needsScaling(dx)) break;
-          i--;
-          y = coefficients[i].fraction + dx * y;
-          if (needsScaling(y)) break;
+      // Finish at the closer endpoint to retain small offsets.
+      const fromRight = Math.abs(x - nodes[last].x) < Math.abs(x - nodes[0].x);
+      const terms = fromRight ? right : left;
+      let value: number | Scaled = ordinary ? terms[last].fraction : terms[last];
+      let query: Scaled | undefined;
+      for (let i = last - 1; i >= 0; i--) {
+        const j = fromRight ? last - i : i;
+        if (x === nodes[j].x) return nodes[j].y;
+        if (typeof value === "number") {
+          const dx = x - nodes[j].x;
+          if (!needsScaling(dx) && !needsScaling(value)) {
+            value = terms[i].fraction + dx * value;
+            continue;
+          }
+          value = new Scaled(value);
         }
-        if (i === 0) return y;
-        value = new Scaled(y);
+        query ??= new Scaled(x);
+        value = terms[i].plus(query.minus(xs[j]).times(value));
       }
-
-      // Resume from the accumulated value if native arithmetic ran out of range.
-      const query = new Scaled(x);
-      while (i > 0) {
-        i--;
-        if (x === nodes[i].x) return nodes[i].y;
-        value = coefficients[i].plus(query.minus(xs[i]).times(value));
-      }
-      return value.toNumber();
+      return typeof value === "number" ? value : value.toNumber();
     };
   }
 }

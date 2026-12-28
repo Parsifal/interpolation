@@ -58,6 +58,14 @@ test("linear interpolation finds segments in unsorted input and extrapolates", (
   assert.deepEqual([-1, 0.5, 1.5, 3].map(f), [-1, 0.5, 2.5, 7]);
 });
 
+test("polynomials preserve small changes near either endpoint", () => {
+  const far = 2 ** 60;
+  const f = polynomial.getFunction([[-far, far], [-far / 2, far / 2], [0, 1]]);
+  assert.equal(f(-1), 2);
+  const peak = polynomial.getFunction([[0, 1], [far, far], [2 * far, 0]]);
+  assert.equal(peak(1), 3);
+});
+
 test("polynomial evaluation scales beyond small recursive examples", () => {
   const f = polynomial.getFunction(Array.from({ length: 64 }, (_, x) => [x, x * x]));
   for (const x of [-2, 1.5, 50.5, 70]) assert.equal(f(x), x * x);
