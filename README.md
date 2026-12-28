@@ -18,4 +18,4 @@ An empty sample returns zero. A single point gives a constant.
 - Linear queries take O(log n) and extend the outer segments beyond the sample.
 - Polynomial queries take O(n) after O(n²) preparation. High degrees can amplify rounding errors.
 
-Both methods scale extreme intermediate values. Run `node --test` on Node.js 26. No install step.
+Both methods scale extreme intermediate values. Run `node --test` on Node.js 26. Use `npm ci && npm test` to include strict type checks.
