@@ -6,18 +6,13 @@ export interface Interpolation {
 }
 
 export function sortedPoints(points: Points) {
-  const sorted = points
-    .map(([x, y]) => {
-      if (!Number.isFinite(x) || !Number.isFinite(y)) {
-        throw new TypeError("Expected finite coordinates");
-      }
-      return { x, y };
-    })
-    .sort((a, b) => a.x - b.x);
+  const sorted = points.map(([x, y]) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) throw new TypeError("Expected finite coordinates");
+    return { x, y };
+  }).sort((a, b) => a.x - b.x);
 
   for (let i = 1; i < sorted.length; i++) {
-    if (sorted[i].x === sorted[i - 1].x)
-      throw new RangeError("Duplicate x coordinate");
+    if (sorted[i].x === sorted[i - 1].x) throw new RangeError("Duplicate x coordinate");
   }
   return sorted;
 }
