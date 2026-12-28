@@ -11,9 +11,7 @@ export class Scaled {
   readonly exponent: number;
 
   constructor(value: number, exponent = 0) {
-    const shift = needsScaling(value)
-      ? Math.min(1023, Math.floor(Math.log2(Math.abs(value))))
-      : 0;
+    const shift = needsScaling(value) ? Math.min(1023, Math.floor(Math.log2(Math.abs(value)))) : 0;
     this.fraction = value / 2 ** shift;
     this.exponent = exponent + shift;
   }
@@ -22,11 +20,9 @@ export class Scaled {
     if (this.fraction === 0) return other;
     if (other.fraction === 0) return this;
     const e = Math.max(this.exponent, other.exponent);
-    return new Scaled(
-      this.fraction * 2 ** (this.exponent - e) +
-        other.fraction * 2 ** (other.exponent - e),
-      e,
-    );
+    const a = this.fraction * 2 ** (this.exponent - e);
+    const b = other.fraction * 2 ** (other.exponent - e);
+    return new Scaled(a + b, e);
   }
 
   minus(other: Scaled) {
@@ -34,17 +30,11 @@ export class Scaled {
   }
 
   times(other: Scaled) {
-    return new Scaled(
-      this.fraction * other.fraction,
-      this.exponent + other.exponent,
-    );
+    return new Scaled(this.fraction * other.fraction, this.exponent + other.exponent);
   }
 
   dividedBy(other: Scaled) {
-    return new Scaled(
-      this.fraction / other.fraction,
-      this.exponent - other.exponent,
-    );
+    return new Scaled(this.fraction / other.fraction, this.exponent - other.exponent);
   }
 
   toNumber() {
