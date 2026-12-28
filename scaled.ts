@@ -26,6 +26,7 @@ export class Scaled {
   }
 
   minus(other: Scaled) {
+    if (this.exponent === other.exponent) return new Scaled(this.fraction - other.fraction, this.exponent);
     return this.plus(new Scaled(-other.fraction, other.exponent));
   }
 
