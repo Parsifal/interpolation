@@ -21,6 +21,12 @@ export class LinearInterpolation implements Interpolation {
       if (Math.abs(x - b.x) < Math.abs(x - a.x)) [a, b] = [b, a];
       if (x === a.x || a.y === b.y) return a.y;
 
+      // On a symmetric segment the origin is exact. Subtracting a distant
+      // endpoint would erase small x values before we even compute the ratio.
+      if (a.x === -b.x && a.y === -b.y && Math.abs(x) < Math.abs(a.x) / 2) {
+        return new Scaled(a.y).dividedBy(new Scaled(a.x)).times(new Scaled(x)).toNumber();
+      }
+
       const t = (x - a.x) / (b.x - a.x);
       const dy = b.y - a.y;
       // A normal ratio alone does not rule out double rounding of a subnormal product.

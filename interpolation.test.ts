@@ -34,6 +34,17 @@ for (const method of [linear, polynomial]) {
     assert.equal(method.getPoint(1 - 2 ** -53, [[0, far], [1, 1]]), 129);
   });
 
+  test(`${name} preserves small offsets on a segment symmetric about the origin`, () => {
+    for (const span of [2 ** 60, 1e308]) {
+      const identity = method.getFunction([[-span, -span], [span, span]]);
+      const decreasing = method.getFunction([[-span, span / 2], [span, -span / 2]]);
+      for (const x of [-1, 0, 1]) {
+        assert.equal(identity(x), x);
+        assert.equal(decreasing(x), x === 0 ? 0 : -x / 2);
+      }
+    }
+  });
+
   test(`${name} handles a segment wider than Number.MAX_VALUE`, () => {
     const f = method.getFunction([[-1e308, -1], [1e308, 1]]);
     assert.equal(f(0), 0);
